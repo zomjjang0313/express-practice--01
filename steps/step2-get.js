@@ -9,7 +9,7 @@
  * 테스트: http://localhost:8080/api/subscriptions
  */
 
-import express from 'express';
+import express from "express";
 
 const app = express();
 const PORT = 8080;
@@ -22,24 +22,24 @@ const PORT = 8080;
 const subscriptions = [
   {
     id: 1,
-    service: 'Netflix',
+    service: "Netflix",
     price: 9900,
-    cycle: 'monthly',
-    startDate: '2024-01-01',
+    cycle: "monthly",
+    startDate: "2024-01-01",
   },
   {
     id: 2,
-    service: 'YouTube Premium',
+    service: "YouTube Premium",
     price: 14900,
-    cycle: 'monthly',
-    startDate: '2024-01-15',
+    cycle: "monthly",
+    startDate: "2024-01-15",
   },
   {
     id: 3,
-    service: 'Spotify',
+    service: "Spotify",
     price: 10900,
-    cycle: 'monthly',
-    startDate: '2024-02-01',
+    cycle: "monthly",
+    startDate: "2024-02-01",
   },
 ];
 
@@ -48,8 +48,9 @@ const subscriptions = [
 // ─────────────────────────────────────────────
 // GET /api/subscriptions → subscriptions 배열을 JSON으로 응답
 
-
-
+app.get("/api/subscriptions", (req, res) => {
+  res.json(subscriptions);
+});
 
 // ─────────────────────────────────────────────
 // TODO 2: 전체 목록 조회 (메타 정보 포함) ★ 권장 방식
@@ -62,8 +63,13 @@ const subscriptions = [
 //   data: [...]        ← subscriptions 배열
 // }
 
-
-
+app.get("/api/subscriptions-v2", (req, res) => {
+  res.json({
+    success: true,
+    count: subscriptions.length,
+    data: subscriptions,
+  });
+});
 
 // ─────────────────────────────────────────────
 // TODO 3: 에러 처리가 포함된 조회
@@ -75,12 +81,36 @@ const subscriptions = [
 // - 정상이면 → { success: true, data: subscriptions }
 // - 에러 발생 시 → 500 + { success: false, message: '서버 오류가 발생했습니다' }
 
-
-
+app.get("/api/subscriptions-safe", (req, res) => {
+  try {
+    if (subscriptions.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "구독 내역이 없습니다",
+      });
+    }
+    res.json({
+      success: true,
+      data: subscriptions,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "서버 오류가 발생했습니다",
+    });
+  }
+});
 
 // ─────────────────────────────────────────────
 // 서버 시작
 // ─────────────────────────────────────────────
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
+  console.log("");
+  console.log("테스트할 URL들:");
+  console.log(`  http://localhost:${PORT}/api/subscriptions`);
+  console.log(`  http://localhost:${PORT}/api/subscriptions-safe`);
+  console.log("");
+  console.log("curl 테스트:");
+  console.log(`  curl http://localhost:${PORT}/api/subscriptions`);
 });
